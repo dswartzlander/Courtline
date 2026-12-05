@@ -1,0 +1,53 @@
+name: Verify and publish Backend v0.39.4
+on:
+  push:
+    branches: [release/backend-v0.39.4]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct the verified installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download backend-v0.39.3 --pattern 'CourtLine-Backend-0.39.3-Setup.exe'
+          mkdir -p "$RUNNER_TEMP/7zip" "$RUNNER_TEMP/recipe"
+          curl --fail --silent --show-error --location https://registry.npmjs.org/7zip-bin/-/7zip-bin-5.2.0.tgz | tar -xz -C "$RUNNER_TEMP/7zip" package/linux/x64/7za
+          chmod +x "$RUNNER_TEMP/7zip/package/linux/x64/7za"
+          unzip -q updates/backend/v0.39.4/release-delta.zip -d "$RUNNER_TEMP/recipe"
+          python3 "$RUNNER_TEMP/recipe/assemble.py" CourtLine-Backend-0.39.3-Setup.exe "$RUNNER_TEMP/7zip/package/linux/x64/7za" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-installer
+          path: CourtLine-Backend-0.39.4-Setup.exe
+          compression-level: 0
+          retention-days: 1
+  verify-and-publish:
+    needs: assemble
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-installer
+      - name: Verify the upgrade on Windows
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download backend-v0.39.3 --pattern CourtLine-Backend-0.39.3-Setup.exe
+          if ((Get-FileHash CourtLine-Backend-0.39.4-Setup.exe).Hash -ne '53be368686df2c8e8c03a7199cd4aa1e8889033b2caf9a631f04efdb2b6859cc') { throw 'Unexpected installer digest' }
+          ./updates/backend/v0.39.4/windows-smoke.ps1
+      - name: Publish the verified installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create backend-v0.39.4 CourtLine-Backend-0.39.4-Setup.exe --title 'CourtLine Backend v0.39.4' --notes 'Adds Dark Neon to the Theme dropdown on the Backend dashboard. Green-black panels, lime primary actions and sage dividers carry through to Pairing. Existing theme selections are preserved during an in-place upgrade. Update off air from Settings → Check for Updates.' --target "${{ github.sha }}" --latest=false
