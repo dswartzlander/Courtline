@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "approved": true,
-  "version": "1.0.24",
-  "android_filename": "Courtline-Tablet-v1.0.24-Stats-Swipe.apk",
-  "android_sha256": "413b7a6ba0d74f8ba3d96287591defe282741048c19d92f1374ccb23bb0bcc94",
-  "notes": "# Android Stats court swiping\n\nSwipe left on Stats for the next court and right for the previous court. Court 4 wraps to Court 1, and Court 1 wraps to Court 4. Court buttons remain available. Stats selection stays local and does not change the Backend or Telestrator court. Vertical scrolling and pinch gestures remain native. Singles/doubles behavior is unchanged.\n\nValidated: full bundled UI swipe integration tests, existing Stats/navigation/interaction/native lifecycle regressions, Java build, original Android signing certificate and packaged asset checks. Physical tablet swipe and scrolling acceptance remains to be tested. The browser native-touch smoke test could not run because the build environment blocked Chromium socket creation.\n\nAndroid-only release; iPad and Backend packages are unchanged."
+  "version": "1.0.30",
+  "android_filename": "Courtline-Tablet-v1.0.30.apk",
+  "android_sha256": "98f4aad81c3e349241f0a86b966f037f5313951c903799a4d73b7bcf2723578d",
+  "notes": "Dark Neon is available in Options → Themes for Control and Companion. It uses green-black surfaces, lime actions and sage dividers. Your current theme stays selected after updating. Install over v1.0.29 to keep pairing and settings."
 }
